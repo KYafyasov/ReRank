@@ -1,0 +1,14 @@
+numpy
+scipy
+pandas
+pyarrow
+implicit
+torch
+lightgbm
+faiss-cpu
+fastapi
+uvicorn[standard]
+pydantic
+tqdm
+pyyaml
+scikit-learn
