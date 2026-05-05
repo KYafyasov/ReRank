@@ -35,7 +35,7 @@ if __name__ == "__main__":
     val = pd.read_parquet(PROCESSED_DIR / "val.parquet")
 
     model = PopularityModel().fit(train)
-    metrics = evaluate(model.recommend, val, k=10)
+    metrics = evaluate(model.recommend, val, ks=(10, 100, 200))
     print("popularity @ val:")
     for name, value in metrics.items():
         print(f"  {name}: {value:.4f}" if isinstance(value, float) else f"  {name}: {value}")

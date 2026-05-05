@@ -11,21 +11,25 @@ PredictFn = Callable[[int, int], list[int]]
 def evaluate(
     predict: PredictFn,
     eval_df: pd.DataFrame,
-    k: int = 10,
+    ks: tuple[int, ...] = (10, 100),
 ) -> dict[str, float]:
     user_to_actual = eval_df.groupby("visitorid")["itemid"].apply(set).to_dict()
+    max_k = max(ks)
 
-    recalls, ndcgs, maps = [], [], []
-    for user, actual in tqdm(user_to_actual.items(), desc=f"eval@{k}"):
-        predicted = predict(user, k)
-        recalls.append(recall_at_k(predicted, actual, k))
-        ndcgs.append(ndcg_at_k(predicted, actual, k))
-        maps.append(map_at_k(predicted, actual, k))
+    sums: dict[str, float] = {}
+    for k in ks:
+        sums[f"recall@{k}"] = 0.0
+        sums[f"ndcg@{k}"] = 0.0
+        sums[f"map@{k}"] = 0.0
 
-    n = len(recalls)
-    return {
-        f"recall@{k}": sum(recalls) / n,
-        f"ndcg@{k}": sum(ndcgs) / n,
-        f"map@{k}": sum(maps) / n,
-        "n_users": n,
-    }
+    for user, actual in tqdm(user_to_actual.items(), desc=f"eval@{max_k}"):
+        predicted = predict(user, max_k)
+        for k in ks:
+            sums[f"recall@{k}"] += recall_at_k(predicted, actual, k)
+            sums[f"ndcg@{k}"] += ndcg_at_k(predicted, actual, k)
+            sums[f"map@{k}"] += map_at_k(predicted, actual, k)
+
+    n = len(user_to_actual)
+    out = {name: total / n for name, total in sums.items()}
+    out["n_users"] = n
+    return out
