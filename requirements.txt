@@ -4,7 +4,7 @@ pandas
 pyarrow
 implicit
 torch
-lightgbm
+catboost
 faiss-cpu
 fastapi
 uvicorn[standard]
@@ -12,3 +12,4 @@ pydantic
 tqdm
 pyyaml
 scikit-learn
+requests
